@@ -48,14 +48,7 @@ class GradeController extends Controller
     {
         $grade = Grade::findOrFail($id);
 
-        return response(
-            "<div> 
-                <h1>{$grade->student->name}</h1>
-                <p>{$grade->grade}</p>
-                <p>{$grade->course->name}</p>
-                <p>{$grade->course->program->name}</p>
-            </div>"
-        );     
+        return view('grades.show', ['grade' => $grade]);     
     }
 
     /**
