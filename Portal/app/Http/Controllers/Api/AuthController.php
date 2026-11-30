@@ -30,4 +30,35 @@ class AuthController extends Controller
             'token' => $token
         ], 201);
     }
+
+    public function login(Request $request){
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);  
+
+        $user = User::where('email', $request->email)->first();
+
+        if(!$user){
+            return response()->json([
+                'message' => 'Acesso não autorizado'
+            ], 401);
+        }
+
+        $checkPass = Hash::check($request->password, $user->password);
+
+        if(!$checkPass){
+            return response()->json([
+                'message' => 'Acesso não autorizado'
+            ], 401);  
+        }
+
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'message' => 'Login com sucesso',
+            'user' => $user->only(['id', 'name', 'email']),
+            'token' => $token
+        ], 200);
+    }
 }
