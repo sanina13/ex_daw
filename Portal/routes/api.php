@@ -9,11 +9,7 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::get('/programs', [ProgramController::class, 'index']);
-Route::get('/programs/{id}', [ProgramController::class, 'show']);
-Route::post('/programs', [ProgramController::class, 'store']);
-Route::put('/programs/{id}', [ProgramController::class, 'update']);
-Route::delete('/programs/{id}', [ProgramController::class, 'destroy']);
+Route::apiResource('programs', ProgramController::class);
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
