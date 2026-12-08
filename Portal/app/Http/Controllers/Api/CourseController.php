@@ -4,18 +4,18 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\Grade;
+use App\Models\Course;
 
-class GradeController extends Controller
+class CourseController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $grades = Grade::with(['student', 'course.program'])->get();
+        $courses = Course::with('program')->get();
 
-        return response()->json($grades, 200);
+        return response()->json($courses, 200);
     }
 
     /**
@@ -24,17 +24,13 @@ class GradeController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'student_id' => 'required|integer|exists:students,id',
-            'course_id' => 'required|integer|exists:courses,id',
-            'grade' => 'required|numeric|between:0,20'
+            'name' => 'required|string',
+            'program_id' => 'required|integer|exists:programs,id'
         ]);
 
-        $grade = Grade::create($validated);
+        $course = Course::create($validated);
 
-        return response()->json(
-            $grade->load(['student', 'course.program']),
-            201
-        );
+        return response()->json($course->load('program'), 201);
     }
 
     /**
@@ -42,15 +38,15 @@ class GradeController extends Controller
      */
     public function show(string $id)
     {
-        $grade = Grade::with(['student', 'course.program'])->find($id);
+        $course = Course::with('program')->find($id);
 
-        if (!$grade) {
+        if (!$course) {
             return response()->json([
-                'message' => 'Nota não encontrada'
+                'message' => 'Unidade curricular não encontrada'
             ], 404);
         }
 
-        return response()->json($grade, 200);
+        return response()->json($course, 200);
     }
 
     /**
@@ -58,26 +54,22 @@ class GradeController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $grade = Grade::with(['student', 'course.program'])->find($id);
+        $course = Course::with('program')->find($id);
 
-        if (!$grade) {
+        if (!$course) {
             return response()->json([
-                'message' => 'Nota não encontrada'
+                'message' => 'Unidade curricular não encontrada'
             ], 404);
         }
 
         $validated = $request->validate([
-            'student_id' => 'required|integer|exists:students,id',
-            'course_id' => 'required|integer|exists:courses,id',
-            'grade' => 'required|numeric'
+            'name' => 'required|string',
+            'program_id' => 'required|integer|exists:programs,id'
         ]);
 
-        $grade->update($validated);
+        $course->update($validated);
 
-        return response()->json(
-            $grade->load(['student', 'course.program']),
-            200
-        );
+        return response()->json($course->load('program'), 200);
     }
 
     /**
@@ -85,15 +77,15 @@ class GradeController extends Controller
      */
     public function destroy(string $id)
     {
-        $grade = Grade::find($id);
+        $course = Course::find($id);
 
-        if (!$grade) {
+        if (!$course) {
             return response()->json([
-                'message' => 'Nota não encontrada'
+                'message' => 'Unidade curricular não encontrada'
             ], 404);
         }
 
-        $grade->delete();
+        $course->delete();
 
         return response()->noContent();
     }
