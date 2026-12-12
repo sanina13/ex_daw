@@ -7,7 +7,7 @@ use App\Http\Controllers\GradeController;
 use App\Http\Controllers\CourseController;
 
 
-
+#routes
 Route::resource('programs', ProgramController::class);
 
 Route::resource('students', StudentController::class);
